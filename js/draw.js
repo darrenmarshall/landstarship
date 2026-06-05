@@ -71,7 +71,7 @@ function drawHUD() {
   if (fp < 0.25 && state === 'play' && Math.floor(Date.now() / 380) % 2) {
     g.globalAlpha = 0.95;
     g.textAlign = 'center';
-    txt('LOW FUEL', W / 2, SKY_TOP - 3, C.vp1, 4);
+    txt('LOW FUEL', W / 2, H / 2, C.vp1, 4);
     g.textAlign = 'left';
     g.globalAlpha = 1;
   }

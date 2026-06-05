@@ -248,9 +248,7 @@ function drawTitle() {
     else                txt('L: VIEW LEADERBOARD', W/2, 176, C.vp3, 4);
   }
 
-  g.globalAlpha = 0.4;
-  txt(dataSource === 'LIVE' ? 'LIVE DATA: TSLA' : 'SIMULATED - DATA LIVE JUN 12 2026', W/2, 188, C.vp2d + 'cc', 4);
-  g.globalAlpha = 1;
+  txt(dataSource === 'LIVE' ? 'LIVE DATA: TSLA' : 'SIMULATED - DATA LIVE JUN 12 2026', W/2, 188, C.white, 4);
   g.textAlign = 'left';
 }
 

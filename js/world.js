@@ -158,6 +158,12 @@ function genLandscape() {
       wx += 18 + Math.random() * 36;
     }
   }
+
+  // guarantee at least one cow on Earth
+  if (surface === 'earth' && !landscape.some(f => f.type === 'cow')) {
+    const insertX = 200 + Math.random() * (WORLD_W - 400);
+    landscape.push({ type: 'cow', x: insertX, flip: Math.random() > 0.5 });
+  }
 }
 
 // ─── DRAW: WORLD ─────────────────────────────────────────────────────────────

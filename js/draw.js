@@ -284,16 +284,24 @@ function drawLeaderboard() {
     txt('NO SCORES YET', W / 2, H / 2 - 6, C.hudDim, 5);
     txt('BE THE FIRST!', W / 2, H / 2 + 8, C.vp4, 4);
   } else {
+    // columns: # | NAME | SCORE | TIME | PLANET  — total ~135px, centered in 320
+    const TX  = 92;
+    const C0  =   0; // #
+    const C1  =  10; // NAME
+    const C2  =  35; // SCORE
+    const C3  =  65; // TIME
+    const C4  = 105; // PLANET
+
     g.textAlign = 'left';
     const hy = 31;
     g.font = "4px 'Press Start 2P', monospace";
     g.fillStyle = C.hudDim;
-    g.fillText('#',       10, hy);
-    g.fillText('NAME',    22, hy);
-    g.fillText('SCORE',   56, hy);
-    g.fillText('TIME',   108, hy);
-    g.fillText('PLANET', 168, hy);
-    hline(8, W - 8, hy + 4, C.vp2d + '55');
+    g.fillText('#',      TX + C0, hy);
+    g.fillText('NAME',   TX + C1, hy);
+    g.fillText('SCORE',  TX + C2, hy);
+    g.fillText('TIME',   TX + C3, hy);
+    g.fillText('PLANET', TX + C4, hy);
+    hline(TX - 4, TX + 135 + 4, hy + 4, C.vp2d + '55');
 
     leaderboardData.slice(0, 10).forEach((entry, i) => {
       const ry  = hy + 12 + i * 14;
@@ -303,12 +311,12 @@ function drawLeaderboard() {
                 : C.white;
       g.font = "4px 'Press Start 2P', monospace";
       g.fillStyle = col;
-      g.fillText(`${i + 1}`,                          10, ry);
-      g.fillText(entry.name  || '???',                22, ry);
-      g.fillText(entry.score || 0,                    56, ry);
-      g.fillText(formatTime(entry.time || 0),        108, ry);
+      g.fillText(`${i + 1}`,                               TX + C0, ry);
+      g.fillText(entry.name  || '???',                     TX + C1, ry);
+      g.fillText(entry.score || 0,                         TX + C2, ry);
+      g.fillText(formatTime(entry.time || 0),              TX + C3, ry);
       g.fillStyle = C.hudDim;
-      g.fillText((entry.surface || 'earth').toUpperCase(), 168, ry);
+      g.fillText((entry.surface || 'earth').toUpperCase(), TX + C4, ry);
     });
     g.textAlign = 'left';
   }

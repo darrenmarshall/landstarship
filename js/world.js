@@ -345,7 +345,7 @@ function drawLandscape() {
     const sx = ~~(f.x - cam.x);
     if (sx > W + 55 || sx < -55) continue;
     g.save();
-    g.translate(sx, GROUND_Y);
+    g.translate(sx, GROUND_Y - (f.beamLift || 0));
     if (f.flip && f.type !== 'fuelpad') g.scale(-1, 1);
     switch (f.type) {
       case 'fuelpad': {
@@ -559,6 +559,14 @@ function drawLandscape() {
         g.fillStyle='#aa4820'; g.fillRect(-14,-5,28,2);
         g.fillStyle='#7a2808'; g.fillRect(-18,-3,4,3);
         break;
+    }
+    // exclamation above cow when targeted by UFO
+    if (f.targeted && Math.floor(Date.now() / 300) % 2) {
+      g.font = "5px 'Press Start 2P', monospace";
+      g.fillStyle = '#ffff44';
+      g.textAlign = 'center';
+      g.fillText('!', 0, -14);
+      g.textAlign = 'left';
     }
     g.restore();
   }

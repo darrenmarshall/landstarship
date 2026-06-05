@@ -163,10 +163,14 @@ let ufo = null, nextUfoSpawn = 1800, glitchTimer = 0;
 function spawnUFO() {
   ufo = {
     x: W + 22,
-    y: SKY_TOP + 8 + Math.random() * (H * 0.35),
+    y: SKY_TOP + 8 + Math.random() * (H * 0.25),
     vx: -(0.5 + Math.random() * 0.5),
     vy: (Math.random() - 0.5) * 0.08,
     triggered: false,
+    phase: 'flying',   // 'flying' | 'targeting' | 'beaming' | 'leaving'
+    targetCow: null,
+    targetWorldX: 0,
+    beamTimer: 0,
   };
 }
 
@@ -175,21 +179,119 @@ function tickUFO() {
     if (gameTimer >= nextUfoSpawn) spawnUFO();
     return;
   }
-  ufo.x += ufo.vx;
-  ufo.y  = Math.max(SKY_TOP + 5, Math.min(H * 0.45, ufo.y + ufo.vy));
-  if (!ufo.triggered && ufo.x < W + 5) {
-    ufo.triggered = true;
-    glitchTimer = 15 + ~~(Math.random() * 15);
-  }
-  if (ufo.x < -30) {
-    ufo = null;
-    nextUfoSpawn = gameTimer + 1500 + ~~(Math.random() * 1500);
+
+  if (ufo.phase === 'flying') {
+    ufo.x += ufo.vx;
+    ufo.y = Math.max(SKY_TOP + 5, Math.min(H * 0.4, ufo.y + ufo.vy));
+
+    if (!ufo.triggered && ufo.x < W + 5) {
+      ufo.triggered = true;
+      glitchTimer = 15 + ~~(Math.random() * 15);
+      // 55% chance to target a cow on Earth
+      if (surface === 'earth' && Math.random() < 0.55) {
+        const cows = landscape.filter(f =>
+          f.type === 'cow' && !f.beamed &&
+          (f.x - cam.x) > 20 && (f.x - cam.x) < W - 20
+        );
+        if (cows.length) {
+          const cow = cows[~~(Math.random() * cows.length)];
+          ufo.phase = 'targeting';
+          ufo.targetCow = cow;
+          ufo.targetWorldX = cow.x;
+          cow.targeted = true;
+        }
+      }
+    }
+
+    if (ufo.x < -30) {
+      ufo = null;
+      nextUfoSpawn = gameTimer + 1500 + ~~(Math.random() * 1500);
+    }
+
+  } else if (ufo.phase === 'targeting') {
+    const tx = ufo.targetWorldX - cam.x;
+    // steer toward cow horizontally
+    const dx = tx - ufo.x;
+    ufo.vx += dx * 0.012;
+    ufo.vx = Math.max(-1.8, Math.min(0.4, ufo.vx));
+    ufo.x += ufo.vx;
+    // descend to hover height
+    const hoverY = GROUND_Y - 38;
+    ufo.y += (hoverY - ufo.y) * 0.04;
+
+    if (Math.abs(dx) < 5 && Math.abs(ufo.y - hoverY) < 3) {
+      ufo.phase = 'beaming';
+      ufo.beamTimer = 0;
+      glitchTimer = 12;
+    }
+
+  } else if (ufo.phase === 'beaming') {
+    // lock horizontally to cow's screen position as camera scrolls
+    const tx = ufo.targetWorldX - cam.x;
+    ufo.x += (tx - ufo.x) * 0.18;
+    ufo.beamTimer++;
+
+    // start lifting cow after short delay
+    if (ufo.beamTimer > 18) {
+      ufo.targetCow.beamLift = Math.min(36, (ufo.targetCow.beamLift || 0) + 0.35);
+    }
+
+    // periodic glitch during beam
+    if (ufo.beamTimer % 40 === 0) glitchTimer = 8;
+
+    if ((ufo.targetCow.beamLift || 0) >= 36) {
+      ufo.targetCow.targeted = false;
+      const idx = landscape.indexOf(ufo.targetCow);
+      if (idx !== -1) landscape.splice(idx, 1);
+      ufo.phase = 'leaving';
+      glitchTimer = 25;
+    }
+
+  } else if (ufo.phase === 'leaving') {
+    ufo.vx -= 0.06;
+    ufo.x += ufo.vx;
+    ufo.y += (SKY_TOP + 8 - ufo.y) * 0.03;
+    if (ufo.x < -40) {
+      ufo = null;
+      nextUfoSpawn = gameTimer + 1800 + ~~(Math.random() * 1200);
+    }
   }
 }
 
 function drawUFO() {
   if (!ufo) return;
   const x = ~~ufo.x, y = ~~ufo.y;
+
+  // tractor beam
+  if ((ufo.phase === 'beaming' || ufo.phase === 'targeting') && ufo.targetCow) {
+    const tx = ~~(ufo.targetWorldX - cam.x);
+    const cowY = GROUND_Y - (ufo.targetCow.beamLift || 0) - 6;
+    const beamH = cowY - (y + 3);
+    if (beamH > 0) {
+      // cone
+      g.globalAlpha = 0.18 + 0.1 * Math.sin(Date.now() * 0.012);
+      g.fillStyle = '#aaffff';
+      g.beginPath();
+      g.moveTo(x - 3, y + 3);
+      g.lineTo(x + 3, y + 3);
+      g.lineTo(tx + 6, ~~cowY);
+      g.lineTo(tx - 6, ~~cowY);
+      g.closePath();
+      g.fill();
+      // animated scanlines inside beam
+      const t = Date.now();
+      g.globalAlpha = 0.35;
+      g.fillStyle = '#ccffff';
+      for (let by = (y + 3) + ((~~(t / 60)) % 4); by < cowY; by += 4) {
+        const prog = (by - y - 3) / beamH;
+        const bw = 6 + prog * 10;
+        g.fillRect(~~(tx - bw / 2), ~~by, ~~bw, 1);
+      }
+      g.globalAlpha = 1;
+    }
+  }
+
+  // UFO body
   rect(x - 8, y,     16, 3, '#9999bb');
   rect(x - 8, y,     16, 1, '#ccccee');
   rect(x - 4, y - 4, 8,  4, '#6688cc');

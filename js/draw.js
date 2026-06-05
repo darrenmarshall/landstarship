@@ -95,14 +95,14 @@ function drawHUD() {
     g.globalAlpha = 1;
   }
   if (godMode) {
-    g.globalAlpha = 0.85;
+    g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 0.9 : 0.45;
     txt('GOD', W / 2 - 6, H - 3, C.yellow, 4);
     g.globalAlpha = 1;
   }
   if (autoLandUnlocked) {
     if (autoLandMode) {
       g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 1 : 0.55;
-      txt('FSD', 2, H - 3, C.vp4, 4);
+      txt(`FSD:${autoLandCount}`, 2, H - 3, C.vp4, 4);
     } else {
       g.globalAlpha = 0.4;
       txt('F:FSD', 2, H - 3, C.hudDim, 4);
@@ -110,8 +110,11 @@ function drawHUD() {
     g.globalAlpha = 1;
   }
 
+  // sim data — right-aligned before lives so it never overlaps mode labels
   g.globalAlpha = 0.35;
-  txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', 2, H - 3, C.hudDim, 4);
+  g.textAlign = 'right';
+  txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', W - 14 - lives * 9 - 4, H - 3, C.hudDim, 4);
+  g.textAlign = 'left';
   g.globalAlpha = 1;
 }
 

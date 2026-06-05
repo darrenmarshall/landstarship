@@ -42,7 +42,8 @@ function checkCollision() {
   for (let i = 0; i <= checkpoint; i++) {
     const sy = padY(i), sx1 = padX1(i), sx2 = padX2(i);
     if (shipR < sx1 || shipL > sx2) continue;
-    if (footY >= sy - 1 && ship.y < sy) {
+    const catchPx = (autoLandMode && i === checkpoint) ? 10 : 1;
+    if (footY >= sy - catchPx && ship.y < sy) {
       if (i === checkpoint) attemptLanding(sy, sx1, sx2);
       else if (i > lastLanded) crash('MISSED PAD');
       return;
@@ -67,6 +68,7 @@ function attemptLanding(surfY, px1, px2) {
   const autoLand  = autoLandMode && onPad;
 
   if ((safeSpeed && safeAngle && onPad) || autoLand) {
+    if (autoLand) autoLandCount++;
     ship.vy = 0; ship.vx = 0; ship.y = surfY - SH / 2; ship.ang = 0;
     ship.onPad = true; ship.launchCooldown = 0;
     state = 'landed';

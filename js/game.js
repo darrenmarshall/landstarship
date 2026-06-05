@@ -8,6 +8,7 @@ let practiceMode = false;
 // autonomous landing (FSD)
 let autoLandUnlocked = false;
 let autoLandMode = false;
+let autoLandCount = 0;
 
 // leaderboard
 let nameChars = ['A', 'A', 'A'];
@@ -89,7 +90,7 @@ function startPractice() {
   satellites = []; gameTimer = 0; nextSatSpawn = 99999;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 99999;
   tesla = null; nextTeslaSpawn = 99999;
-  autoLandUnlocked = false; autoLandMode = false;
+  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
   genMountains();
   // simple landscape: just 3 fuel pads, no other features
   landscape = [
@@ -108,7 +109,7 @@ function startGame() {
   satellites = []; gameTimer = 0; nextSatSpawn = 900;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 1800;
   tesla = null; nextTeslaSpawn = 2520; teslaPhase = 0;
-  autoLandUnlocked = false; autoLandMode = false;
+  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
   genLandscape();
   spawnOnPad();
 }

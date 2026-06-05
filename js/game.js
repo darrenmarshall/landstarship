@@ -10,6 +10,10 @@ let autoLandUnlocked = false;
 let autoLandMode = false;
 let autoLandCount = 0;
 
+// ui state
+let gameOverAnim = 0;
+let leaderboardPrev = 'title';
+
 // leaderboard
 let nameChars = ['A', 'A', 'A'];
 let nameCursor = 0;
@@ -32,6 +36,7 @@ async function submitScore() {
 }
 
 async function fetchLeaderboard() {
+  leaderboardPrev = state;
   leaderboardLoading = true;
   leaderboardData = [];
   state = 'leaderboard';
@@ -91,6 +96,7 @@ function startPractice() {
   ufo = null; glitchTimer = 0; nextUfoSpawn = 99999;
   tesla = null; nextTeslaSpawn = 99999;
   autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
+  gameOverAnim = 0;
   genMountains();
   // simple landscape: just 3 fuel pads, no other features
   landscape = [
@@ -110,6 +116,7 @@ function startGame() {
   ufo = null; glitchTimer = 0; nextUfoSpawn = 1800;
   tesla = null; nextTeslaSpawn = 2520; teslaPhase = 0;
   autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
+  gameOverAnim = 0;
   genLandscape();
   spawnOnPad();
 }
@@ -123,12 +130,12 @@ document.addEventListener('keydown', e => {
     msg = godMode ? 'GOD MODE ON' : 'GOD MODE OFF'; msgTimer = 80;
   }
 
-  if (e.code === 'KeyF' && autoLandUnlocked && (state === 'play' || state === 'landed')) {
+  if (e.code === 'KeyF' && autoLandUnlocked && autoLandCount < 3 && (state === 'play' || state === 'landed')) {
     autoLandMode = !autoLandMode;
     msg = autoLandMode ? 'FSD ENGAGED' : 'FSD OFF'; msgTimer = 90;
   }
 
-  if (godMode && (state === 'play' || state === 'landed')) {
+  if (godMode && !e.repeat && (state === 'play' || state === 'landed')) {
     if (e.code === 'ArrowRight') godPlace(Math.min(checkpoint, NUM_CANDLES - 1));
     if (e.code === 'ArrowLeft')  godPlace(Math.max(0, (lastLanded < 1 ? 0 : lastLanded - 1)));
   }
@@ -163,7 +170,7 @@ document.addEventListener('keydown', e => {
   }
 
   if (state === 'leaderboard' && (e.code === 'Space' || e.code === 'Enter')) {
-    state = 'title';
+    state = leaderboardPrev;
   } else if (e.code === 'Space') {
     if (state === 'title')    startGame();
     if (state === 'gameover') { practiceMode = false; startGame(); }
@@ -179,7 +186,7 @@ function frame() {
 
   if      (state === 'loading')     drawLoading();
   else if (state === 'title')       drawTitle();
-  else if (state === 'gameover')    drawGameOver();
+  else if (state === 'gameover')    { gameOverAnim++; drawGameOver(); }
   else if (state === 'win')         drawWin();
   else if (state === 'nameinput')   drawNameInput();
   else if (state === 'leaderboard') drawLeaderboard();

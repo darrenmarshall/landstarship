@@ -68,24 +68,24 @@ function attemptLanding(surfY, px1, px2) {
   const autoLand  = autoLandMode && onPad;
 
   if ((safeSpeed && safeAngle && onPad) || autoLand) {
-    if (autoLand) autoLandCount++;
+    if (autoLand) { autoLandCount++; if (autoLandCount >= 3) autoLandMode = false; }
     ship.vy = 0; ship.vx = 0; ship.y = surfY - SH / 2; ship.ang = 0;
     ship.onPad = true; ship.launchCooldown = 0;
     state = 'landed';
     lastLanded = checkpoint;
-    // unlock FSD after 3rd successful candle landing
-    if (!autoLandUnlocked && lastLanded >= 2) {
-      autoLandUnlocked = true;
-      msg = 'FSD ENABLED  HIT F TO ENGAGE'; msgTimer = 240;
-      return;
-    }
     const fuelBonus = Math.floor(ship.fuel * 0.1);
     const bull      = CANDLES[checkpoint].bull;
     const padScore  = bull ? 300 : 200;
     score += padScore + fuelBonus;
     spawnLand(ship.x, surfY);
-    msg = `${bull ? 'BULL' : 'BEAR'} +${padScore + fuelBonus}`;
-    msgTimer = 140;
+    // unlock FSD after 3rd candle — show unlock msg instead of score popup
+    if (!autoLandUnlocked && lastLanded >= 2) {
+      autoLandUnlocked = true;
+      msg = 'FSD ENABLED  HIT F TO ENGAGE'; msgTimer = 240;
+    } else {
+      msg = `${bull ? 'BULL' : 'BEAR'} +${padScore + fuelBonus}`;
+      msgTimer = 140;
+    }
   } else {
     const reason = !onPad ? 'OFF-CENTER' : !safeAngle
       ? `ANG ${Math.abs(ship.ang).toFixed(0)}` : `SPD ${Math.abs(ship.vy).toFixed(1)}`;

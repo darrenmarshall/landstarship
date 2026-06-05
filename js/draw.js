@@ -100,12 +100,16 @@ function drawHUD() {
     g.globalAlpha = 1;
   }
   if (autoLandUnlocked) {
-    if (autoLandMode) {
+    const fsdLeft = 3 - autoLandCount;
+    if (fsdLeft <= 0) {
+      g.globalAlpha = 0.22;
+      txt('FSD:0', 2, H - 3, C.hudDim, 4);
+    } else if (autoLandMode) {
       g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 1 : 0.55;
-      txt(`FSD:${autoLandCount}`, 2, H - 3, C.vp4, 4);
+      txt(`FSD:${fsdLeft}`, 2, H - 3, C.vp4, 4);
     } else {
-      g.globalAlpha = 0.4;
-      txt('F:FSD', 2, H - 3, C.hudDim, 4);
+      g.globalAlpha = 0.38;
+      txt(`FSD:${fsdLeft}`, 2, H - 3, C.hudDim, 4);
     }
     g.globalAlpha = 1;
   }
@@ -161,11 +165,25 @@ function drawSurfaceSelector() {
 function drawGameOver() {
   drawEndScreenBg();
   g.textAlign = 'center';
+
+  const fadeIn = Math.min(1, gameOverAnim / 55);
+  const pulse  = 0.65 + 0.35 * Math.sin(gameOverAnim * 0.055);
+  g.globalAlpha = fadeIn * pulse;
   txt('GAME', W/2, H/2 - 30, C.vp1, 12);
   txt('OVER', W/2, H/2 - 14, C.vp2, 12);
-  txt(`SCORE  ${score}`, W/2, H/2 + 8, C.vp3, 6);
-  txt(`TIME   ${formatTime(gameTimer)}`, W/2, H/2 + 20, C.vp2d + 'dd', 5);
-  txt('SPACE TO RETRY', W/2, H/2 + 36, C.vp4, 5);
+  g.globalAlpha = 1;
+
+  if (gameOverAnim > 35) {
+    txt(`SCORE  ${score}`, W/2, H/2 + 8, C.vp3, 6);
+    txt(`TIME   ${formatTime(gameTimer)}`, W/2, H/2 + 20, C.vp2d + 'dd', 5);
+  }
+
+  const blink    = Math.floor(Date.now() / 500) % 2;
+  const blinkAlt = Math.floor(Date.now() / 2000) % 2;
+  if (blink && gameOverAnim > 50) {
+    if (blinkAlt === 0) txt('SPACE TO RETRY', W/2, H/2 + 36, C.vp4, 5);
+    else                txt('L: LEADERBOARD', W/2, H/2 + 36, C.vp3, 4);
+  }
   g.textAlign = 'left';
   drawSurfaceSelector();
 }
@@ -336,7 +354,8 @@ function drawLeaderboard() {
 
   g.textAlign = 'center';
   const blink = Math.floor(Date.now() / 500) % 2;
-  if (blink) txt('SPACE TO RETURN', W / 2, H - 8, C.vp4, 4);
+  const backLabel = leaderboardPrev === 'gameover' ? 'SPACE: GAME OVER' : 'SPACE: TITLE';
+  if (blink) txt(backLabel, W / 2, H - 8, C.vp4, 4);
   g.textAlign = 'left';
 }
 

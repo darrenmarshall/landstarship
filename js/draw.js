@@ -179,9 +179,10 @@ function drawGameOver() {
   }
 
   const blink    = Math.floor(Date.now() / 500) % 2;
-  const blinkAlt = Math.floor(Date.now() / 2000) % 2;
+  const blinkAlt = Math.floor(Date.now() / 1800) % 3;
   if (blink && gameOverAnim > 50) {
     if (blinkAlt === 0) txt('SPACE TO RETRY', W/2, H/2 + 36, C.vp4, 5);
+    else if (blinkAlt === 1) txt('ENTER: SUBMIT SCORE', W/2, H/2 + 36, C.vp1, 4);
     else                txt('L: LEADERBOARD', W/2, H/2 + 36, C.vp3, 4);
   }
   g.textAlign = 'left';

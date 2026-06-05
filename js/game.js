@@ -21,6 +21,7 @@ let leaderboardData = [];
 let leaderboardLoading = false;
 
 async function submitScore() {
+  leaderboardPrev = 'title';
   leaderboardLoading = true;
   leaderboardData = [];
   state = 'leaderboard';
@@ -150,6 +151,11 @@ document.addEventListener('keydown', e => {
     if (e.code === 'KeyL') fetchLeaderboard();
   }
   if (state === 'gameover' && e.code === 'KeyL') fetchLeaderboard();
+  if (state === 'gameover' && e.code === 'Enter') {
+    nameChars = ['A', 'A', 'A'];
+    nameCursor = 0;
+    state = 'nameinput';
+  }
 
   if (state === 'win' && e.code === 'Enter') {
     nameChars = ['A', 'A', 'A'];

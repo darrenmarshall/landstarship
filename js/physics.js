@@ -64,11 +64,19 @@ function attemptLanding(surfY, px1, px2) {
   const safeSpeed = Math.abs(ship.vy) <= MAX_LAND_VEL;
   const safeAngle = Math.abs(ship.ang) <= MAX_LAND_ANG;
   const onPad     = ship.x >= px1 && ship.x <= px2;
-  if (safeSpeed && safeAngle && onPad) {
+  const autoLand  = autoLandMode && onPad;
+
+  if ((safeSpeed && safeAngle && onPad) || autoLand) {
     ship.vy = 0; ship.vx = 0; ship.y = surfY - SH / 2; ship.ang = 0;
     ship.onPad = true; ship.launchCooldown = 0;
     state = 'landed';
     lastLanded = checkpoint;
+    // unlock FSD after 3rd successful candle landing
+    if (!autoLandUnlocked && lastLanded >= 2) {
+      autoLandUnlocked = true;
+      msg = 'FSD UNLOCKED — PRESS A'; msgTimer = 180;
+      return;
+    }
     const fuelBonus = Math.floor(ship.fuel * 0.1);
     const bull      = CANDLES[checkpoint].bull;
     const padScore  = bull ? 300 : 200;

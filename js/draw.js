@@ -99,6 +99,16 @@ function drawHUD() {
     txt('GOD', W / 2 - 6, H - 3, C.yellow, 4);
     g.globalAlpha = 1;
   }
+  if (autoLandUnlocked) {
+    if (autoLandMode) {
+      g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 1 : 0.5;
+      txt('FSD', 2, H - 3, C.vp4, 4);
+    } else {
+      g.globalAlpha = 0.35;
+      txt('FSD', 2, H - 3, C.hudDim, 4);
+    }
+    g.globalAlpha = 1;
+  }
 
   g.globalAlpha = 0.35;
   txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', 2, H - 3, C.hudDim, 4);

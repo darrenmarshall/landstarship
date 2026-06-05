@@ -5,6 +5,10 @@ let gameTimer = 0;
 let surface = 'earth';
 let practiceMode = false;
 
+// autonomous landing (FSD)
+let autoLandUnlocked = false;
+let autoLandMode = false;
+
 // leaderboard
 let nameChars = ['A', 'A', 'A'];
 let nameCursor = 0;
@@ -69,6 +73,7 @@ function godPlace(i) {
   ship.x = padCX(i); ship.y = padY(i) - SH / 2;
   ship.vx = 0; ship.vy = 0; ship.ang = 0;
   ship.onPad = true; ship.launchCooldown = 0; ship.fuel = totalFuel;
+  if (!autoLandUnlocked && lastLanded >= 2) autoLandUnlocked = true;
   state = 'landed'; msg = 'GOD MODE'; msgTimer = 60;
   cam.x = Math.max(0, ship.x - W / 2);
 }
@@ -81,6 +86,7 @@ function startPractice() {
   satellites = []; gameTimer = 0; nextSatSpawn = 99999;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 99999;
   tesla = null; nextTeslaSpawn = 99999;
+  autoLandUnlocked = false; autoLandMode = false;
   genMountains();
   // simple landscape: just 3 fuel pads, no other features
   landscape = [
@@ -99,6 +105,7 @@ function startGame() {
   satellites = []; gameTimer = 0; nextSatSpawn = 900;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 1800;
   tesla = null; nextTeslaSpawn = 2520; teslaPhase = 0;
+  autoLandUnlocked = false; autoLandMode = false;
   genLandscape();
   spawnOnPad();
 }
@@ -110,6 +117,12 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyG' && state !== 'loading' && state !== 'title') {
     godMode = !godMode;
     msg = godMode ? 'GOD MODE ON' : 'GOD MODE OFF'; msgTimer = 80;
+  }
+
+  if (e.code === 'KeyA' && autoLandUnlocked && (state === 'play' || state === 'landed')) {
+    autoLandMode = !autoLandMode;
+    msg = autoLandMode ? 'FSD ENGAGED' : 'FSD OFF'; msgTimer = 90;
+    keys['KeyA'] = false; // prevent rotation blip this frame
   }
 
   if (godMode && (state === 'play' || state === 'landed')) {

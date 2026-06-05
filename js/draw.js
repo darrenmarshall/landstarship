@@ -221,13 +221,6 @@ function drawTitle() {
   drawTitleShip();
 
   g.textAlign = 'center';
-  // asterisk border around title
-  g.font = "4px 'Press Start 2P', monospace";
-  g.fillStyle = C.vp3;
-  g.globalAlpha = 0.6;
-  for (let x = 16; x <= 304; x += 7) { g.fillText('*', x, 21); g.fillText('*', x, 62); }
-  for (let y = 27; y <= 58; y += 7)  { g.fillText('*', 14, y); g.fillText('*', 306, y); }
-  g.globalAlpha = 1;
   txt('STARSHIP', W/2, 36, C.white, 10);
   txt('LANDER',   W/2, 50, C.white, 10);
   txt('SPACEX IPO TRACKER', W/2, 65, C.vp3, 5);

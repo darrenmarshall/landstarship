@@ -49,6 +49,13 @@ function drawHUD() {
   const fC = fp > 0.5 ? C.vp4 : fp > 0.2 ? C.vp5 : C.vp1;
   rect(2, 3, 38, 8, '#110018');
   rect(2, 3, fW, 8, fC);
+  if (fp < 0.25 && state === 'play' && Math.floor(Date.now() / 380) % 2) {
+    g.globalAlpha = 0.95;
+    g.textAlign = 'center';
+    txt('LOW FUEL', W / 2, SKY_TOP - 3, C.vp1, 4);
+    g.textAlign = 'left';
+    g.globalAlpha = 1;
+  }
 
   const vyCol  = Math.abs(ship.vy)  > MAX_LAND_VEL ? C.vp1 : C.vp3;
   const angCol = Math.abs(ship.ang) > MAX_LAND_ANG  ? C.vp1 : C.vp3;
@@ -68,11 +75,16 @@ function drawHUD() {
 
   for (let i = 0; i < lives; i++) {
     g.save();
-    g.translate(~~(W - 14 - i * 9), H - 5);
+    g.translate(~~(W - 14 - i * 9), H - 6);
     g.fillStyle = C.vp1;
-    g.beginPath();
-    g.moveTo(0, -4); g.lineTo(3, 3); g.lineTo(-3, 3);
-    g.closePath(); g.fill();
+    // body
+    g.fillRect(-1, -4, 3, 6);
+    // nose cone
+    g.fillRect(0, -6, 1, 2);
+    // left fin
+    g.beginPath(); g.moveTo(-1, 0); g.lineTo(-3, 3); g.lineTo(-1, 2); g.closePath(); g.fill();
+    // right fin
+    g.beginPath(); g.moveTo(2, 0); g.lineTo(4, 3); g.lineTo(2, 2); g.closePath(); g.fill();
     g.restore();
   }
 
@@ -209,6 +221,13 @@ function drawTitle() {
   drawTitleShip();
 
   g.textAlign = 'center';
+  // asterisk border around title
+  g.font = "4px 'Press Start 2P', monospace";
+  g.fillStyle = C.vp3;
+  g.globalAlpha = 0.6;
+  for (let x = 16; x <= 304; x += 7) { g.fillText('*', x, 21); g.fillText('*', x, 62); }
+  for (let y = 27; y <= 58; y += 7)  { g.fillText('*', 14, y); g.fillText('*', 306, y); }
+  g.globalAlpha = 1;
   txt('STARSHIP', W/2, 36, C.white, 10);
   txt('LANDER',   W/2, 50, C.white, 10);
   txt('SPACEX IPO TRACKER', W/2, 65, C.vp3, 5);
@@ -222,6 +241,12 @@ function drawTitle() {
   txt('SURFACE', W/2, 144, C.vp2d + 'cc', 4);
   txt(`< ${surfDef.label} >`, W/2, 154, C.vp2, 5);
   txt('TAB TO CHANGE', W/2, 163, C.vp2d + 'cc', 4);
+  if (surface !== 'earth') {
+    const warnTxt = surface === 'moon' ? '! LOW GRAVITY !' : '! VERY LOW GRAVITY !';
+    g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 0.9 : 0.4;
+    txt(warnTxt, W/2, 172, C.vp1, 4);
+    g.globalAlpha = 1;
+  }
 
   const blink = Math.floor(Date.now() / 500) % 2;
   const blinkAlt = Math.floor(Date.now() / 2500) % 2;

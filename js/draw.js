@@ -92,19 +92,27 @@ function drawHUD() {
   g.fillText(`${score}`, W - 2 - timeW - 6, 10);
   g.textAlign = 'left';
 
-  for (let i = 0; i < lives; i++) {
+  if (practiceMode) {
     g.save();
-    g.translate(~~(W - 14 - i * 9), H - 6);
+    g.translate(~~(W - 14), H - 6);
     g.fillStyle = C.vp1;
-    // body
-    g.fillRect(-1, -4, 3, 6);
-    // nose cone
-    g.fillRect(0, -6, 1, 2);
-    // left fin
+    g.fillRect(-1, -4, 3, 6); g.fillRect(0, -6, 1, 2);
     g.beginPath(); g.moveTo(-1, 0); g.lineTo(-3, 3); g.lineTo(-1, 2); g.closePath(); g.fill();
-    // right fin
     g.beginPath(); g.moveTo(2, 0); g.lineTo(4, 3); g.lineTo(2, 2); g.closePath(); g.fill();
     g.restore();
+    g.font = '7px monospace'; g.fillStyle = C.vp1; g.textAlign = 'right';
+    g.fillText('∞', W - 20, H - 2);
+    g.textAlign = 'left';
+  } else {
+    for (let i = 0; i < lives; i++) {
+      g.save();
+      g.translate(~~(W - 14 - i * 9), H - 6);
+      g.fillStyle = C.vp1;
+      g.fillRect(-1, -4, 3, 6); g.fillRect(0, -6, 1, 2);
+      g.beginPath(); g.moveTo(-1, 0); g.lineTo(-3, 3); g.lineTo(-1, 2); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(2, 0); g.lineTo(4, 3); g.lineTo(2, 2); g.closePath(); g.fill();
+      g.restore();
+    }
   }
 
   if (state === 'refueling') {
@@ -148,7 +156,8 @@ function drawHUD() {
   // sim data — right-aligned before lives so it never overlaps mode labels
   g.globalAlpha = 0.35;
   g.textAlign = 'right';
-  txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', W - 14 - lives * 9 - 4, H - 3, C.hudDim, 4);
+  const livesW = practiceMode ? 22 : lives * 9;
+  txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', W - 14 - livesW - 4, H - 3, C.hudDim, 4);
   g.textAlign = 'left';
   g.globalAlpha = 1;
 }

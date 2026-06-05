@@ -74,7 +74,7 @@ function attemptLanding(surfY, px1, px2) {
     // unlock FSD after 3rd successful candle landing
     if (!autoLandUnlocked && lastLanded >= 2) {
       autoLandUnlocked = true;
-      msg = 'FSD UNLOCKED — PRESS A'; msgTimer = 180;
+      msg = 'FSD ENABLED  HIT F TO ENGAGE'; msgTimer = 240;
       return;
     }
     const fuelBonus = Math.floor(ship.fuel * 0.1);

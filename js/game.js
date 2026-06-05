@@ -119,10 +119,9 @@ document.addEventListener('keydown', e => {
     msg = godMode ? 'GOD MODE ON' : 'GOD MODE OFF'; msgTimer = 80;
   }
 
-  if (e.code === 'KeyA' && autoLandUnlocked && (state === 'play' || state === 'landed')) {
+  if (e.code === 'KeyF' && autoLandUnlocked && (state === 'play' || state === 'landed')) {
     autoLandMode = !autoLandMode;
     msg = autoLandMode ? 'FSD ENGAGED' : 'FSD OFF'; msgTimer = 90;
-    keys['KeyA'] = false; // prevent rotation blip this frame
   }
 
   if (godMode && (state === 'play' || state === 'landed')) {

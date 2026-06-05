@@ -101,11 +101,11 @@ function drawHUD() {
   }
   if (autoLandUnlocked) {
     if (autoLandMode) {
-      g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 1 : 0.5;
+      g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 1 : 0.55;
       txt('FSD', 2, H - 3, C.vp4, 4);
     } else {
-      g.globalAlpha = 0.35;
-      txt('FSD', 2, H - 3, C.hudDim, 4);
+      g.globalAlpha = 0.4;
+      txt('F:FSD', 2, H - 3, C.hudDim, 4);
     }
     g.globalAlpha = 1;
   }

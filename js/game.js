@@ -73,8 +73,11 @@ function godPlace(i) {
   ship.x = padCX(i); ship.y = padY(i) - SH / 2;
   ship.vx = 0; ship.vy = 0; ship.ang = 0;
   ship.onPad = true; ship.launchCooldown = 0; ship.fuel = totalFuel;
-  if (!autoLandUnlocked && lastLanded >= 2) autoLandUnlocked = true;
-  state = 'landed'; msg = 'GOD MODE'; msgTimer = 60;
+  if (!autoLandUnlocked && lastLanded >= 2) {
+    autoLandUnlocked = true;
+    msg = 'FSD ENABLED  HIT F TO ENGAGE'; msgTimer = 240;
+  }
+  state = 'landed';
   cam.x = Math.max(0, ship.x - W / 2);
 }
 

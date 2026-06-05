@@ -5,6 +5,38 @@ let gameTimer = 0;
 let surface = 'earth';
 let practiceMode = false;
 
+// leaderboard
+let nameChars = ['A', 'A', 'A'];
+let nameCursor = 0;
+let leaderboardData = [];
+let leaderboardLoading = false;
+
+async function submitScore() {
+  leaderboardLoading = true;
+  leaderboardData = [];
+  state = 'leaderboard';
+  try {
+    const res = await fetch('/api/leaderboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nameChars.join(''), score, time: gameTimer, surface }),
+    });
+    leaderboardData = await res.json();
+  } catch { leaderboardData = []; }
+  leaderboardLoading = false;
+}
+
+async function fetchLeaderboard() {
+  leaderboardLoading = true;
+  leaderboardData = [];
+  state = 'leaderboard';
+  try {
+    const res = await fetch('/api/leaderboard');
+    leaderboardData = await res.json();
+  } catch { leaderboardData = []; }
+  leaderboardLoading = false;
+}
+
 function formatTime(frames) {
   const totalMs = frames * 1000 / 60;
   const m  = ~~(totalMs / 60000);
@@ -92,9 +124,31 @@ document.addEventListener('keydown', e => {
 
   if (state === 'title') {
     if (e.code === 'KeyP') startPractice();
+    if (e.code === 'KeyL') fetchLeaderboard();
+  }
+  if (state === 'gameover' && e.code === 'KeyL') fetchLeaderboard();
+
+  if (state === 'win' && e.code === 'Enter') {
+    nameChars = ['A', 'A', 'A'];
+    nameCursor = 0;
+    state = 'nameinput';
   }
 
-  if (e.code === 'Space') {
+  if (state === 'nameinput') {
+    const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const idx   = ALPHA.indexOf(nameChars[nameCursor]);
+    if (e.code === 'ArrowUp')   nameChars[nameCursor] = ALPHA[(idx - 1 + ALPHA.length) % ALPHA.length];
+    if (e.code === 'ArrowDown') nameChars[nameCursor] = ALPHA[(idx + 1) % ALPHA.length];
+    if (e.code === 'ArrowRight' || e.code === 'Enter') {
+      if (nameCursor < 2) { nameCursor++; }
+      else { submitScore(); }
+    }
+    if (e.code === 'ArrowLeft' && nameCursor > 0) nameCursor--;
+  }
+
+  if (state === 'leaderboard' && (e.code === 'Space' || e.code === 'Enter')) {
+    state = 'title';
+  } else if (e.code === 'Space') {
     if (state === 'title')    startGame();
     if (state === 'gameover') { practiceMode = false; startGame(); }
     if (state === 'win')      { practiceMode = false; startGame(); }
@@ -107,10 +161,12 @@ document.addEventListener('keyup', e => { keys[e.code] = false; });
 function frame() {
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-  if      (state === 'loading')  drawLoading();
-  else if (state === 'title')    drawTitle();
-  else if (state === 'gameover') drawGameOver();
-  else if (state === 'win')      drawWin();
+  if      (state === 'loading')     drawLoading();
+  else if (state === 'title')       drawTitle();
+  else if (state === 'gameover')    drawGameOver();
+  else if (state === 'win')         drawWin();
+  else if (state === 'nameinput')   drawNameInput();
+  else if (state === 'leaderboard') drawLeaderboard();
   else {
     gameTimer++;
     if (state === 'crashed' && msgTimer <= 0) state = 'play';

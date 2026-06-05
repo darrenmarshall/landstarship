@@ -164,7 +164,8 @@ function drawWin() {
   txt('THE MARKET', W/2, H/2 - 14, C.vp2, 8);
   txt(`SCORE  ${score}`, W/2, H/2 + 6, C.vp3, 6);
   txt(`TIME   ${formatTime(gameTimer)}`, W/2, H/2 + 18, C.vp2d + 'dd', 5);
-  txt('SPACE TO REPLAY', W/2, H/2 + 34, C.vp4, 5);
+  txt('ENTER: SUBMIT SCORE', W/2, H/2 + 34, C.vp4, 4);
+  txt('SPACE: PLAY AGAIN',   W/2, H/2 + 44, C.vp2d + 'cc', 4);
   g.textAlign = 'left';
   drawSurfaceSelector();
 }
@@ -191,7 +192,11 @@ function drawTitle() {
   txt('TAB TO CHANGE', W/2, 163, C.vp2d + 'cc', 4);
 
   const blink = Math.floor(Date.now() / 500) % 2;
-  if (blink) txt('SPACE TO LAUNCH   P PRACTICE', W/2, 176, C.vp4, 4);
+  const blinkAlt = Math.floor(Date.now() / 2500) % 2;
+  if (blink) {
+    if (blinkAlt === 0) txt('SPACE TO LAUNCH   P PRACTICE', W/2, 176, C.vp4, 4);
+    else                txt('L: VIEW LEADERBOARD', W/2, 176, C.vp3, 4);
+  }
 
   g.globalAlpha = 0.4;
   txt(dataSource === 'LIVE' ? 'LIVE DATA: TSLA' : 'SIMULATED - DATA LIVE JUN 12 2026', W/2, 188, C.vp2d + 'cc', 4);
@@ -206,6 +211,111 @@ function drawLoading() {
   g.textAlign = 'center';
   txt(`LOADING${dots}`, W/2, H/2 - 4, C.hud, 5);
   txt('FETCHING MARKET DATA', W/2, H/2 + 10, C.hudDim, 4);
+  g.textAlign = 'left';
+}
+
+// ─── NAME INPUT ──────────────────────────────────────────────────────────────
+function drawNameInput() {
+  drawEndScreenBg();
+  g.textAlign = 'center';
+
+  txt('YOU BEAT',   W/2, 22, C.vp1, 8);
+  txt('THE MARKET', W/2, 34, C.vp2, 8);
+  txt(`SCORE  ${score}`, W/2, 50, C.vp3, 5);
+  txt(`TIME   ${formatTime(gameTimer)}`, W/2, 60, C.vp2d + 'cc', 4);
+  txt('ENTER YOUR NAME', W/2, 76, C.vp4, 5);
+
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const BOX_W = 22, BOX_H = 24, GAP = 8;
+  const totalW = 3 * BOX_W + 2 * GAP;
+  const startX = ~~(W / 2 - totalW / 2);
+  const boxY   = 84;
+
+  for (let i = 0; i < 3; i++) {
+    const bx   = startX + i * (BOX_W + GAP);
+    const isCur = i === nameCursor;
+    const cur  = nameChars[i];
+    const idx  = ALPHA.indexOf(cur);
+    const prev = ALPHA[(idx - 1 + ALPHA.length) % ALPHA.length];
+    const next = ALPHA[(idx + 1) % ALPHA.length];
+
+    g.fillStyle = isCur ? C.vp2 + '33' : '#00000055';
+    g.fillRect(bx, boxY, BOX_W, BOX_H);
+    g.strokeStyle = isCur ? C.vp2 : '#ffffff22';
+    g.lineWidth = 1;
+    g.strokeRect(bx, boxY, BOX_W, BOX_H);
+
+    g.globalAlpha = 0.3;
+    g.font = "4px 'Press Start 2P', monospace";
+    g.fillStyle = C.vp2;
+    g.textAlign = 'center';
+    g.fillText(prev, bx + BOX_W / 2, boxY + 4);
+    g.fillText(next, bx + BOX_W / 2, boxY + BOX_H + 5);
+    g.globalAlpha = 1;
+
+    g.font = "8px 'Press Start 2P', monospace";
+    g.fillStyle = isCur ? C.vp2 : C.white;
+    g.fillText(cur, bx + BOX_W / 2, boxY + BOX_H - 5);
+
+    if (isCur && Math.floor(Date.now() / 400) % 2) {
+      g.fillStyle = C.vp2;
+      g.fillRect(bx + 4, boxY + BOX_H - 2, BOX_W - 8, 1);
+    }
+  }
+
+  g.textAlign = 'center';
+  txt('UP/DN CHANGE   LT/RT MOVE', W/2, boxY + BOX_H + 14, C.hudDim, 4);
+  const blink = Math.floor(Date.now() / 500) % 2;
+  if (blink) txt('ENTER TO CONFIRM', W/2, boxY + BOX_H + 24, C.vp4, 4);
+  g.textAlign = 'left';
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function drawLeaderboard() {
+  drawEndScreenBg();
+  g.textAlign = 'center';
+  txt('LEADERBOARD', W / 2, 16, C.vp1, 7);
+  hline(8, W - 8, 21, C.vp1 + '44');
+
+  if (leaderboardLoading) {
+    const dots = '.'.repeat(((Date.now() / 350) | 0) % 4);
+    txt(`LOADING${dots}`, W / 2, H / 2, C.hud, 5);
+  } else if (!leaderboardData || leaderboardData.length === 0) {
+    txt('NO SCORES YET', W / 2, H / 2 - 6, C.hudDim, 5);
+    txt('BE THE FIRST!', W / 2, H / 2 + 8, C.vp4, 4);
+  } else {
+    g.textAlign = 'left';
+    const hy = 31;
+    g.font = "4px 'Press Start 2P', monospace";
+    g.fillStyle = C.hudDim;
+    g.fillText('#',       10, hy);
+    g.fillText('NAME',    22, hy);
+    g.fillText('SCORE',   56, hy);
+    g.fillText('TIME',   108, hy);
+    g.fillText('PLANET', 168, hy);
+    hline(8, W - 8, hy + 4, C.vp2d + '55');
+
+    leaderboardData.slice(0, 10).forEach((entry, i) => {
+      const ry  = hy + 12 + i * 14;
+      const col = i === 0 ? C.vp5
+                : i === 1 ? '#d0d0d0'
+                : i === 2 ? '#cd7f32'
+                : C.white;
+      g.font = "4px 'Press Start 2P', monospace";
+      g.fillStyle = col;
+      g.fillText(`${i + 1}`,                          10, ry);
+      g.fillText(entry.name  || '???',                22, ry);
+      g.fillText(entry.score || 0,                    56, ry);
+      g.fillText(formatTime(entry.time || 0),        108, ry);
+      g.fillStyle = C.hudDim;
+      g.fillText((entry.surface || 'earth').toUpperCase(), 168, ry);
+    });
+    g.textAlign = 'left';
+  }
+
+  g.textAlign = 'center';
+  const blink = Math.floor(Date.now() / 500) % 2;
+  if (blink) txt('SPACE TO RETURN', W / 2, H - 8, C.vp4, 4);
   g.textAlign = 'left';
 }
 

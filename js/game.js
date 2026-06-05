@@ -118,6 +118,10 @@ function startGame() {
   tesla = null; nextTeslaSpawn = 2520; teslaPhase = 0;
   autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
   gameOverAnim = 0;
+  if (surface !== 'earth') {
+    const gravLabel = surface === 'moon' ? 'LUNAR GRAVITY — THRUSTERS CRITICAL' : 'MARS GRAVITY — FUEL EFFICIENCY HIGH';
+    msg = gravLabel; msgTimer = 210;
+  }
   genLandscape();
   spawnOnPad();
 }

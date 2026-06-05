@@ -30,8 +30,27 @@ function drawShip() {
     });
   }
   if (ship.thrusting) {
-    g.fillStyle = C.flame0 + 'aa';
-    g.fillRect(ox + 3, oy + SH - 3, 6, 4);
+    const flicker = Math.sin(Date.now() * 0.028) * 0.5 + 0.5;
+    const totalH  = ~~(5 + flicker * 5);
+    const fx = ox + 3, fy = oy + SH - 3, fw = 6;
+    // blue core at nozzle (narrow)
+    g.fillStyle = '#99ddff'; g.globalAlpha = 0.8;
+    g.fillRect(fx + 2, fy, 2, 2);
+    // yellow band
+    const yh = Math.max(1, ~~(totalH * 0.4));
+    g.fillStyle = C.flame0; g.globalAlpha = 0.92;
+    g.fillRect(fx, fy + 2, fw, yh);
+    // orange band
+    const oh = Math.max(1, ~~(totalH * 0.35));
+    g.fillStyle = C.flame1; g.globalAlpha = 0.85;
+    g.fillRect(fx + 1, fy + 2 + yh, fw - 2, oh);
+    // red tip
+    const rh = totalH - 2 - yh - oh;
+    if (rh > 0) {
+      g.fillStyle = C.flame2; g.globalAlpha = 0.7;
+      g.fillRect(fx + 2, fy + 2 + yh + oh, fw - 4, rh);
+    }
+    g.globalAlpha = 1;
   }
   g.restore();
 }

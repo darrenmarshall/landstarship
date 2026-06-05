@@ -2,23 +2,103 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Starship Lander — SpaceX IPO Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #000; width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: #000; width: 100vw; height: 100vh; overflow: hidden; touch-action: none; }
   canvas { display: block; }
+
+  /* ── Touch controls ── */
+  #touch-ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 18px 18px 24px;
+    z-index: 10;
+  }
+  .t-btn {
+    pointer-events: all;
+    background: rgba(5, 217, 232, 0.12);
+    border: 2px solid rgba(5, 217, 232, 0.45);
+    border-radius: 10px;
+    color: #05d9e8;
+    font-size: 26px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .t-btn:active { background: rgba(5, 217, 232, 0.28); }
+  #touch-steer { display: flex; gap: 10px; }
+  #btn-rotl, #btn-rotr { width: 68px; height: 68px; }
+  #btn-thrust {
+    width: 90px;
+    height: 90px;
+    font-size: 34px;
+    background: rgba(185, 103, 255, 0.15);
+    border-color: rgba(185, 103, 255, 0.5);
+    color: #b967ff;
+  }
+  #btn-thrust:active { background: rgba(185, 103, 255, 0.32); }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+
+<div id="touch-ui">
+  <div id="touch-steer">
+    <button class="t-btn" id="btn-rotl">&#9664;</button>
+    <button class="t-btn" id="btn-rotr">&#9654;</button>
+  </div>
+  <button class="t-btn" id="btn-thrust">&#9650;</button>
+</div>
+
 <script src="js/config.js"></script>
 <script src="js/world.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/game.js"></script>
+<script>
+(function () {
+  function hold(id, code) {
+    const el = document.getElementById(id);
+    const on  = e => { e.preventDefault(); keys[code] = true;  };
+    const off = e => { e.preventDefault(); keys[code] = false; };
+    el.addEventListener('touchstart',  on,  { passive: false });
+    el.addEventListener('touchend',    off, { passive: false });
+    el.addEventListener('touchcancel', off, { passive: false });
+    // mouse fallback so desktop can test by clicking
+    el.addEventListener('mousedown', on);
+    el.addEventListener('mouseup',   off);
+    el.addEventListener('mouseleave',off);
+  }
+  hold('btn-rotl',  'ArrowLeft');
+  hold('btn-rotr',  'ArrowRight');
+  hold('btn-thrust','ArrowUp');
+
+  // tap anywhere on canvas for menu actions (Space / Enter)
+  document.getElementById('c').addEventListener('touchstart', e => {
+    e.preventDefault();
+    const menuStates = ['title','gameover','win','leaderboard','landed','crashed'];
+    if (menuStates.includes(state)) {
+      // synthesise a space keydown so title/gameover/win handlers fire
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+    }
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>

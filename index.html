@@ -40,7 +40,7 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .t-btn:active { background: rgba(5, 217, 232, 0.28); }
+  .t-btn:active, .t-btn.on { background: rgba(5, 217, 232, 0.32); border-color: rgba(5, 217, 232, 0.95); }
   #touch-steer { display: flex; gap: 10px; }
   #btn-rotl, #btn-rotr { width: 68px; height: 68px; }
   #btn-thrust {
@@ -51,7 +51,7 @@
     border-color: rgba(185, 103, 255, 0.5);
     color: #b967ff;
   }
-  #btn-thrust:active { background: rgba(185, 103, 255, 0.32); }
+  #btn-thrust:active, #btn-thrust.on { background: rgba(185, 103, 255, 0.38); border-color: rgba(185, 103, 255, 0.95); }
 </style>
 </head>
 <body>
@@ -88,6 +88,17 @@
   hold('btn-rotl',  'ArrowLeft');
   hold('btn-rotr',  'ArrowRight');
   hold('btn-thrust','ArrowUp');
+
+  // sync button visual state with keyboard keys
+  const KEY_BTN = { ArrowLeft: 'btn-rotl', ArrowRight: 'btn-rotr', ArrowUp: 'btn-thrust' };
+  document.addEventListener('keydown', e => {
+    const id = KEY_BTN[e.code];
+    if (id) document.getElementById(id).classList.add('on');
+  });
+  document.addEventListener('keyup', e => {
+    const id = KEY_BTN[e.code];
+    if (id) document.getElementById(id).classList.remove('on');
+  });
 
   // tap anywhere on canvas for menu actions (Space / Enter)
   document.getElementById('c').addEventListener('touchstart', e => {

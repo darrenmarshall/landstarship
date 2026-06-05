@@ -145,6 +145,8 @@ Promise.all([
   document.fonts.ready,
   fetchStockData(),
   new Promise(r => { rocketmanImg.onload = rocketmanImg.onerror = () => { rocketmanImgReady = rocketmanImg.complete && rocketmanImg.naturalWidth > 0; r(); }; }),
+  new Promise(r => { earthImg.onload = earthImg.onerror = () => { earthImgReady = earthImg.complete && earthImg.naturalWidth > 0; r(); }; }),
+  new Promise(r => { moonImg.onload = moonImg.onerror = () => { moonImgReady = moonImg.complete && moonImg.naturalWidth > 0; r(); }; }),
 ]).then(([, candles]) => {
   if (candles && candles.length >= 10) {
     CANDLES    = candles.length >= NUM_CANDLES ? candles.slice(0, NUM_CANDLES)

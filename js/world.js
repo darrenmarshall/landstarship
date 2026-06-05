@@ -194,26 +194,40 @@ function drawStars() {
 }
 
 function drawEarth(cx, cy, r) {
+  if (earthImgReady) {
+    const d = r * 2;
+    g.save();
+    g.beginPath(); g.arc(~~cx, ~~cy, r, 0, Math.PI * 2); g.clip();
+    g.drawImage(earthImg, ~~(cx - r), ~~(cy - r), d, d);
+    g.restore();
+    return;
+  }
+  // fallback procedural
   g.save();
   g.beginPath(); g.arc(~~cx, ~~cy, r, 0, Math.PI * 2); g.clip();
-  g.fillStyle = '#1a3a88'; g.fillRect(~~(cx-r), ~~(cy-r), r*2, r*2);  // ocean
-  g.fillStyle = '#226633';                                                // land
-  g.fillRect(~~(cx-r*.6), ~~(cy-r*.3), ~~(r*.55), ~~(r*.7));           // Americas
-  g.fillRect(~~(cx-r*.05),~~(cy-r*.6), ~~(r*.35), ~~(r*.95));          // Eurasia/Africa
-  g.fillStyle = '#cce8ff';                                               // clouds
+  g.fillStyle = '#1a3a88'; g.fillRect(~~(cx-r), ~~(cy-r), r*2, r*2);
+  g.fillStyle = '#226633';
+  g.fillRect(~~(cx-r*.6), ~~(cy-r*.3), ~~(r*.55), ~~(r*.7));
+  g.fillRect(~~(cx-r*.05),~~(cy-r*.6), ~~(r*.35), ~~(r*.95));
+  g.fillStyle = '#cce8ff';
   g.fillRect(~~(cx-r*.9), ~~(cy-r*.2), ~~(r*.65), ~~(r*.18));
   g.fillRect(~~(cx+r*.1), ~~(cy+r*.1), ~~(r*.55), ~~(r*.16));
-  g.fillStyle = '#ddeeff';                                               // polar caps
+  g.fillStyle = '#ddeeff';
   g.fillRect(~~(cx-r), ~~(cy-r),     r*2, ~~(r*.28));
   g.fillRect(~~(cx-r), ~~(cy+r*.72), r*2, ~~(r*.28));
   g.restore();
-  g.globalAlpha = 0.4;                                                   // atmosphere halo
-  g.fillStyle = '#4488cc';
-  g.beginPath(); g.arc(~~cx, ~~cy, r+1, 0, Math.PI*2); g.fill();
-  g.globalAlpha = 1;
 }
 
 function drawMoonOrb(cx, cy, r) {
+  if (moonImgReady) {
+    const d = r * 2;
+    g.save();
+    g.beginPath(); g.arc(~~cx, ~~cy, r, 0, Math.PI * 2); g.clip();
+    g.drawImage(moonImg, ~~(cx - r), ~~(cy - r), d, d);
+    g.restore();
+    return;
+  }
+  // fallback procedural
   g.save();
   g.beginPath(); g.arc(~~cx, ~~cy, r, 0, Math.PI * 2); g.clip();
   g.fillStyle = '#b8b8b8'; g.fillRect(~~(cx-r), ~~(cy-r), r*2, r*2);
@@ -225,14 +239,17 @@ function drawMoonOrb(cx, cy, r) {
 }
 
 function drawCelestialBodies() {
-  if (surface === 'moon') {
-    const ex = W * 0.78 - cam.x * 0.04;
-    drawEarth(ex, H * 0.22, 10);
+  if (surface === 'earth') {
+    const mx = W * 0.82 - cam.x * 0.03;
+    drawMoonOrb(mx, H * 0.22, 20);
+  } else if (surface === 'moon') {
+    const ex = W * 0.75 - cam.x * 0.04;
+    drawEarth(ex, H * 0.26, 24);
   } else if (surface === 'mars') {
-    const ex = W * 0.70 - cam.x * 0.03;
+    const ex = W * 0.68 - cam.x * 0.03;
     const mx = W * 0.86 - cam.x * 0.05;
-    drawEarth(ex, H * 0.20, 8);
-    drawMoonOrb(mx, H * 0.13, 4);
+    drawEarth(ex, H * 0.22, 13);
+    drawMoonOrb(mx, H * 0.15, 7);
   }
 }
 

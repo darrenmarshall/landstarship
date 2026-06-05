@@ -39,6 +39,18 @@ rocketmanImg.onload  = () => { rocketmanImgReady = true; };
 rocketmanImg.onerror = () => { rocketmanImgReady = false; };
 rocketmanImg.src = 'rocketman.png';
 
+const earthImg = new Image();
+let earthImgReady = false;
+earthImg.onload  = () => { earthImgReady = true; };
+earthImg.onerror = () => { earthImgReady = false; };
+earthImg.src = 'earth.png';
+
+const moonImg = new Image();
+let moonImgReady = false;
+moonImg.onload  = () => { moonImgReady = true; };
+moonImg.onerror = () => { moonImgReady = false; };
+moonImg.src = 'moon.png';
+
 // ─── PARTICLES ───────────────────────────────────────────────────────────────
 let particles = [];
 

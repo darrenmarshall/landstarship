@@ -76,11 +76,15 @@ function drawHUD() {
     g.globalAlpha = 1;
   }
 
-  const vyCol  = Math.abs(ship.vy)  > MAX_LAND_VEL ? C.vp1 : C.vp3;
-  const angCol = Math.abs(ship.ang) > MAX_LAND_ANG  ? C.vp1 : C.vp3;
+  const effAng = normAng(ship.ang);
+  const vyCol  = Math.abs(ship.vy) > MAX_LAND_VEL ? C.vp1 : C.vp3;
+  const angCol = effAng > MAX_LAND_ANG ? C.vp1 : C.vp3;
   txt(`VY ${ship.vy.toFixed(1)}`,  44,  10, vyCol,  5);
-  txt(`A ${~~ship.ang}`,           104, 10, angCol, 5);
+  txt(`A ${~~effAng}`,             104, 10, angCol, 5);
   txt(`${checkpoint+1}/${NUM_CANDLES}`, 148, 10, C.vp2, 5);
+  g.globalAlpha = 0.45;
+  txt(dataSource, 192, 10, dataSource !== 'SIM' ? C.vp4 : C.hudDim, 5);
+  g.globalAlpha = 1;
 
   g.font = "5px 'Press Start 2P', monospace";
   g.textAlign = 'right';
@@ -153,13 +157,6 @@ function drawHUD() {
     g.globalAlpha = 1;
   }
 
-  // sim data — right-aligned before lives so it never overlaps mode labels
-  g.globalAlpha = 0.35;
-  g.textAlign = 'right';
-  const livesW = practiceMode ? 22 : lives * 9;
-  txt(dataSource === 'LIVE' ? 'LIVE TSLA' : 'SIM DATA', W - 14 - livesW - 4, H - 3, C.hudDim, 4);
-  g.textAlign = 'left';
-  g.globalAlpha = 1;
 }
 
 // ─── MESSAGE ─────────────────────────────────────────────────────────────────
@@ -197,8 +194,10 @@ function drawEndScreenBg() {
 function drawSurfaceSelector() {
   const def = SURFACE_DEFS[surface];
   g.textAlign = 'center';
-  txt(`< ${def.label} >`, W/2, H - 22, C.yellow, 5);
-  txt('TAB TO CHANGE SURFACE', W/2, H - 10, C.hudDim, 4);
+  txt(`< ${def.label} >`, W/4, H - 22, C.yellow, 5);
+  txt('TAB SURFACE', W/4, H - 10, C.hudDim, 4);
+  txt(`< ${ticker} >`, 3*W/4, H - 22, C.vp4, 5);
+  txt('[T] TICKER', 3*W/4, H - 10, C.hudDim, 4);
   g.textAlign = 'left';
 }
 
@@ -257,11 +256,14 @@ function drawTitle() {
   txt('UP THRUST   LT/RT ROTATE', W/2, 112, C.vp2, 5);
   txt('MAX VEL 0.85  ANG 12',     W/2, 122, C.vp2, 4);
 
-  // surface selector
+  // surface + ticker selectors side by side
   const surfDef = SURFACE_DEFS[surface];
-  txt('SURFACE', W/2, 144, C.vp2d + 'cc', 4);
-  txt(`< ${surfDef.label} >`, W/2, 154, C.vp2, 5);
-  txt('TAB TO CHANGE', W/2, 163, C.vp2d + 'cc', 4);
+  txt('SURFACE', W/4, 144, C.vp2d + 'cc', 4);
+  txt(`< ${surfDef.label} >`, W/4, 154, C.vp2, 5);
+  txt('TAB', W/4, 163, C.vp2d + 'cc', 4);
+  txt('TICKER', 3*W/4, 144, C.vp4 + 'cc', 4);
+  txt(`< ${ticker} >`, 3*W/4, 154, C.vp4, 5);
+  txt('[T]', 3*W/4, 163, C.vp4 + 'cc', 4);
   if (surface !== 'earth') {
     const warnTxt = surface === 'moon' ? '! LOW GRAVITY !' : '! VERY LOW GRAVITY !';
     g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 0.9 : 0.4;
@@ -276,7 +278,7 @@ function drawTitle() {
     else                txt('L: VIEW LEADERBOARD', W/2, 176, C.vp3, 4);
   }
 
-  txt(dataSource === 'LIVE' ? 'LIVE DATA: TSLA' : 'SIMULATED - DATA LIVE JUN 12 2026', W/2, 188, C.white, 4);
+  txt(dataSource !== 'SIM' ? `${dataSource} DATA: ${ticker}` : 'SIMULATED DATA', W/2, 188, C.white, 4);
   g.textAlign = 'left';
 }
 

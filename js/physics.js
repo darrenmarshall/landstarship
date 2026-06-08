@@ -1,11 +1,10 @@
 // ─── PHYSICS ─────────────────────────────────────────────────────────────────
+// Normalize angle to effective 0–180° deviation from upright (handles full 360°)
+function normAng(a) { a = ((a % 360) + 360) % 360; return a > 180 ? 360 - a : a; }
 function tickShip() {
   if (state !== 'play' && state !== 'landed' && state !== 'refueling') return;
-  if (!godMode) {
-    if (keys['ArrowLeft']  || keys['KeyA']) ship.ang -= ROTATE_SPD;
-    if (keys['ArrowRight'] || keys['KeyD']) ship.ang += ROTATE_SPD;
-    ship.ang = Math.max(-89, Math.min(89, ship.ang));
-  }
+  if (keys['ArrowLeft']  || keys['KeyA']) ship.ang -= ROTATE_SPD;
+  if (keys['ArrowRight'] || keys['KeyD']) ship.ang += ROTATE_SPD;
 
   const thrusting = (keys['ArrowUp'] || keys['KeyW']) && ship.fuel > 0;
   ship.thrusting  = thrusting;
@@ -42,7 +41,7 @@ function checkCollision() {
   for (let i = 0; i <= checkpoint; i++) {
     const sy = padY(i), sx1 = padX1(i), sx2 = padX2(i);
     if (shipR < sx1 || shipL > sx2) continue;
-    const catchPx = (autoLandMode && i === checkpoint) ? 10 : 1;
+    const catchPx = (autoLandMode && i === checkpoint) ? 30 : 1;
     if (footY >= sy - catchPx && ship.y < sy) {
       if (i === checkpoint) attemptLanding(sy, sx1, sx2);
       else if (i > lastLanded) crash('MISSED PAD');
@@ -52,7 +51,7 @@ function checkCollision() {
   if (footY >= GROUND_Y) {
     const pad = landscape.find(f => f.type === 'fuelpad' && Math.abs(ship.x - f.x) < 10);
     if (pad) {
-      if (Math.abs(ship.vy) <= MAX_LAND_VEL && Math.abs(ship.ang) <= MAX_LAND_ANG) landOnFuelpad();
+      if (Math.abs(ship.vy) <= MAX_LAND_VEL && normAng(ship.ang) <= MAX_LAND_ANG) landOnFuelpad();
       else crash('HARD LANDING');
     } else {
       const onWater = landscape.find(f => f.type === 'water' && ship.x >= f.x && ship.x <= f.x + f.width);
@@ -62,12 +61,13 @@ function checkCollision() {
 }
 
 function attemptLanding(surfY, px1, px2) {
+  const effAng    = normAng(ship.ang);
   const safeSpeed = Math.abs(ship.vy) <= MAX_LAND_VEL;
-  const safeAngle = Math.abs(ship.ang) <= MAX_LAND_ANG;
-  const onPad     = ship.x >= px1 && ship.x <= px2;
-  const autoLand  = autoLandMode && onPad;
+  const safeAngle = effAng <= MAX_LAND_ANG;
+  const onPad    = ship.x >= px1 && ship.x <= px2;
+  const autoLand = autoLandMode; // checkCollision already verified overlap
 
-  if ((safeSpeed && safeAngle && onPad) || autoLand) {
+  if (autoLand || (safeSpeed && safeAngle && onPad)) {
     if (autoLand) { autoLandCount++; if (autoLandCount >= 3) autoLandMode = false; }
     ship.vy = 0; ship.vx = 0; ship.y = surfY - SH / 2; ship.ang = 0;
     ship.onPad = true; ship.launchCooldown = 0;
@@ -78,17 +78,23 @@ function attemptLanding(surfY, px1, px2) {
     const padScore  = bull ? 300 : 200;
     score += padScore + fuelBonus;
     spawnLand(ship.x, surfY);
-    // unlock FSD after 3rd candle — show unlock msg instead of score popup
     if (!autoLandUnlocked && lastLanded >= 2) {
       autoLandUnlocked = true;
       msg = 'FSD ENABLED  HIT F TO ENGAGE'; msgTimer = 240;
+    } else if (autoLandUnlocked && autoLandCount >= 3) {
+      landingsSinceFsdEmpty++;
+      if (landingsSinceFsdEmpty >= 3) {
+        autoLandCount = 0; landingsSinceFsdEmpty = 0;
+        msg = 'FSD RECHARGED'; msgTimer = 200;
+      } else {
+        msg = `${bull ? 'BULL' : 'BEAR'} +${padScore + fuelBonus}`; msgTimer = 140;
+      }
     } else {
-      msg = `${bull ? 'BULL' : 'BEAR'} +${padScore + fuelBonus}`;
-      msgTimer = 140;
+      msg = `${bull ? 'BULL' : 'BEAR'} +${padScore + fuelBonus}`; msgTimer = 140;
     }
   } else {
     const reason = !onPad ? 'OFF-CENTER' : !safeAngle
-      ? `ANG ${Math.abs(ship.ang).toFixed(0)}` : `SPD ${Math.abs(ship.vy).toFixed(1)}`;
+      ? `ANG ${~~effAng}` : `SPD ${Math.abs(ship.vy).toFixed(1)}`;
     crash(reason);
   }
 }

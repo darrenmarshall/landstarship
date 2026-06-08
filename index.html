@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Starship Lander — SpaceX IPO Tracker</title>
+<meta name="description" content="Land Starship on every TSLA candlestick. A retro pixel-art game tracking the SpaceX IPO.">
+<meta property="og:title" content="Starship Lander — SpaceX IPO Tracker">
+<meta property="og:description" content="Land Starship on every TSLA candlestick. A retro pixel-art game tracking the SpaceX IPO.">
+<meta property="og:image" content="https://lander-six-flame.vercel.app/og.jpeg">
+<meta property="og:url" content="https://lander-six-flame.vercel.app">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Starship Lander — SpaceX IPO Tracker">
+<meta name="twitter:description" content="Land Starship on every TSLA candlestick. A retro pixel-art game tracking the SpaceX IPO.">
+<meta name="twitter:image" content="https://lander-six-flame.vercel.app/og.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -88,6 +98,7 @@
   hold('btn-rotl',  'ArrowLeft');
   hold('btn-rotr',  'ArrowRight');
   hold('btn-thrust','ArrowUp');
+  window.addEventListener('blur', () => { keys = {}; });
 
   // sync button visual state with keyboard keys
   const KEY_BTN = { ArrowLeft: 'btn-rotl', ArrowRight: 'btn-rotr', ArrowUp: 'btn-thrust' };
@@ -100,13 +111,30 @@
     if (id) document.getElementById(id).classList.remove('on');
   });
 
-  // tap anywhere on canvas for menu actions (Space / Enter)
+  // triple-tap upper-right corner to toggle god mode
+  let godTapCount = 0, godTapTimer = null;
   document.getElementById('c').addEventListener('touchstart', e => {
     e.preventDefault();
+    const t = e.changedTouches[0];
+    const inCorner = t.clientX > window.innerWidth * 0.75 && t.clientY < window.innerHeight * 0.2;
+    if (inCorner) {
+      godTapCount++;
+      clearTimeout(godTapTimer);
+      if (godTapCount >= 3) {
+        godTapCount = 0;
+        document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG', bubbles: true }));
+        document.dispatchEvent(new KeyboardEvent('keyup',   { code: 'KeyG', bubbles: true }));
+      } else {
+        godTapTimer = setTimeout(() => { godTapCount = 0; }, 600);
+      }
+      return;
+    }
+
+    // tap anywhere on canvas for menu actions (Space / Enter)
     const menuStates = ['title','gameover','win','leaderboard','landed','crashed'];
     if (menuStates.includes(state)) {
-      // synthesise a space keydown so title/gameover/win handlers fire
       document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keyup',   { code: 'Space', bubbles: true }));
     }
   }, { passive: false });
 })();

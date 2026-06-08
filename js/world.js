@@ -44,25 +44,15 @@ function genCandles(n) {
   return out;
 }
 
-async function fetchStockData() {
-  const ticker = 'TSLA';
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=6mo`;
+async function fetchStockData(symbol = 'TSLA') {
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const r = await fetch(url, { signal: controller.signal });
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const r = await fetch(`/api/stock?symbol=${symbol}`, { signal: controller.signal });
     clearTimeout(timeout);
     if (!r.ok) throw new Error('bad response');
-    const data = await r.json();
-    const res   = data.chart.result[0];
-    const quote = res.indicators.quote[0];
-    const raw   = [];
-    for (let i = 0; i < res.timestamp.length; i++) {
-      const o = quote.open[i], h = quote.high[i], l = quote.low[i], c = quote.close[i];
-      if (o == null || h == null || l == null || c == null) continue;
-      raw.push({ open: o, high: h, low: l, close: c });
-    }
-    if (raw.length < 10) throw new Error('too few bars');
+    const raw = await r.json();
+    if (!Array.isArray(raw) || raw.length < 3) throw new Error('too few bars');
     const slice = raw.slice(-NUM_CANDLES);
     let rMin = Infinity, rMax = -Infinity;
     for (const c of slice) { rMin = Math.min(rMin, c.low); rMax = Math.max(rMax, c.high); }
@@ -163,6 +153,24 @@ function genLandscape() {
   if (surface === 'earth' && !landscape.some(f => f.type === 'cow')) {
     const insertX = 200 + Math.random() * (WORLD_W - 400);
     landscape.push({ type: 'cow', x: insertX, flip: Math.random() > 0.5 });
+  }
+
+  // guarantee at least one pyramid on Mars
+  if (surface === 'mars' && !landscape.some(f => f.type === 'marspyramid')) {
+    const insertX = 200 + Math.random() * (WORLD_W - 400);
+    landscape.push({ type: 'marspyramid', x: insertX });
+  }
+
+  // guarantee exactly one railgun on Moon
+  if (surface === 'moon') {
+    const insertX = 250 + Math.random() * (WORLD_W - 450);
+    landscape.push({ type: 'railgun', x: insertX });
+  }
+
+  // ~65% chance of a Bigfoot sighting on Earth (semi-rare easter egg)
+  if (surface === 'earth' && Math.random() < 0.65) {
+    const insertX = 120 + Math.random() * (WORLD_W - 240);
+    landscape.push({ type: 'bigfoot', x: insertX, flip: Math.random() > 0.5 });
   }
 }
 
@@ -274,8 +282,16 @@ function drawMountains() {
 
 function drawLaunchpad() {
   const lx = ~~(LAUNCH_X - cam.x);
-  if (lx > W + 50 || lx < -50) return;
+  if (lx > W + 50 || lx < -120) return;
 
+  if (launchpadImgReady) {
+    const ih = 36;
+    const iw = ~~(launchpadImg.naturalWidth * ih / launchpadImg.naturalHeight);
+    g.drawImage(launchpadImg, lx - 8, GROUND_Y - ih, iw, ih);
+    return;
+  }
+
+  // fallback: procedural launchpad
   const TOWER_H = SH + 14;
   rect(lx - 1, GROUND_Y - TOWER_H, 5, TOWER_H, C.pad);
   rect(lx,     GROUND_Y - TOWER_H, 1, TOWER_H, C.padHi + '44');
@@ -306,7 +322,6 @@ function drawGround() {
   const def = SURFACE_DEFS[surface];
   rect(0, GROUND_Y, W, H - GROUND_Y, def.ground);
   hline(0, W, GROUND_Y, def.groundL);
-  drawLaunchpad();
 }
 
 function drawLandscape() {
@@ -434,6 +449,91 @@ function drawLandscape() {
         g.fillStyle='#cc1111'; g.fillRect(-8,-14,16,7);
         g.fillStyle='#ffff44'; g.fillRect(-1,-12,2,3); g.fillRect(-1,-8,2,1);
         break;
+      case 'bigfoot':
+        // Patterson-Gimlin stride: walking, head turned back, arms swinging
+        g.fillStyle='#3d1e09';
+        g.fillRect(-2,-26,4,2);    // sagittal crest
+        g.fillRect(-3,-24,7,7);    // head (turned back/left)
+        g.fillRect( 0,-17,4,3);    // neck
+        g.fillRect(-4,-16,13,4);   // broad shoulders
+        g.fillRect(-2,-12,10,12);  // torso
+        g.fillRect(-6,-15,3,11);   // left arm (swinging back)
+        g.fillRect(-7, -4,3, 5);   // left forearm/hand
+        g.fillRect( 8,-14,3,10);   // right arm (swinging forward)
+        g.fillRect( 9, -4,2, 5);   // right forearm
+        g.fillRect(-3, -1,5, 6);   // left leg (forward stride)
+        g.fillRect( 3, -1,4, 4);   // right leg (back)
+        g.fillStyle='#281205';
+        g.fillRect(-2,-12,2,12);   // body shadow
+        g.fillRect(-3,-24,2, 7);   // head shadow
+        g.fillStyle='#5a2e10';
+        g.fillRect(-2,-24,5, 1);   // head highlight
+        g.fillRect(-4,-17,12,1);   // shoulder highlight
+        g.fillStyle='#ffffff';     // white eyes
+        g.fillRect(-2,-22,2,2);
+        g.fillRect( 0,-22,1,1);
+        g.fillStyle='#1e0d04';     // big feet
+        g.fillRect(-5, 5,7,2);
+        g.fillRect( 3, 3,6,2);
+        break;
+      case 'railgun': {
+        // Electromagnetic mass driver — single rail at 30° above horizontal
+        // Base platform
+        g.fillStyle = '#3a3a55';
+        g.fillRect(-22, -2, 46, 2);
+        g.fillStyle = '#5a5a6a';
+        g.fillRect(-22, -2, 46, 1);
+        g.fillStyle = '#ffcc00';
+        g.fillRect(-22, 0, 46, 1);
+
+        // Left support pillar — breech end (shorter)
+        g.fillStyle = '#5a5a78';
+        g.fillRect(-18, -12, 4, 12);
+        g.fillStyle = '#7a7a98';
+        g.fillRect(-18, -12, 1, 12);
+
+        // Right support pillar — muzzle end (taller, ~30px)
+        g.fillStyle = '#5a5a78';
+        g.fillRect(17, -32, 4, 32);
+        g.fillStyle = '#7a7a98';
+        g.fillRect(17, -32, 1, 32);
+
+        // Horizontal cross-brace halfway up
+        g.fillStyle = '#4a4a68';
+        g.fillRect(-14, -14, 30, 1);
+
+        // Angled rail at 30° above horizontal
+        g.save();
+        g.translate(-16, -10);
+        g.rotate(-30 * Math.PI / 180);
+        const RL = 42;
+        // Outer channel (dark trough)
+        g.fillStyle = '#252540';
+        g.fillRect(-1, -4, RL + 2, 8);
+        // Rail bar
+        g.fillStyle = '#8899cc';
+        g.fillRect(0, -2, RL, 4);
+        // Top highlight
+        g.fillStyle = '#aabcdf';
+        g.fillRect(0, -2, RL, 1);
+        // Bottom shadow
+        g.fillStyle = '#3a3a55';
+        g.fillRect(0, 2, RL, 1);
+        // EM coil rings
+        for (let ci = 6; ci < RL - 4; ci += 9) {
+          g.fillStyle = '#00ccff';
+          g.fillRect(ci, -3, 3, 6);
+          g.fillStyle = '#44eeff';
+          g.fillRect(ci, -3, 3, 1);
+        }
+        // Muzzle aperture
+        g.fillStyle = '#ff8800';
+        g.fillRect(RL - 1, -4, 5, 8);
+        g.fillStyle = '#ffaa44';
+        g.fillRect(RL - 1, -4, 5, 1);
+        g.restore();
+        break;
+      }
       // ── Moon ─────────────────────────────────────────────────────────────
       case 'greyalien':
         // big teardrop head

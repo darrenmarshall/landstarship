@@ -3,12 +3,15 @@ let ship, cam, keys, state, checkpoint, score, msg, msgTimer, totalFuel;
 let lives, lastLanded, godMode = false;
 let gameTimer = 0;
 let surface = 'earth';
+let ticker = 'TSLA';
+let stockCache = {};
 let practiceMode = false;
 
 // autonomous landing (FSD)
 let autoLandUnlocked = false;
 let autoLandMode = false;
 let autoLandCount = 0;
+let landingsSinceFsdEmpty = 0;
 
 // ui state
 let gameOverAnim = 0;
@@ -58,8 +61,8 @@ function formatTime(frames) {
 
 function spawnOnPad() {
   ship = {
-    x: LAUNCH_X + 16,
-    y: GROUND_Y - 6 - SH / 2,
+    x: LAUNCH_X + 17,
+    y: GROUND_Y - 3 - SH / 2,
     vx: 0, vy: 0, ang: 0,
     fuel: totalFuel,
     thrusting: false,
@@ -88,6 +91,18 @@ function godPlace(i) {
   cam.x = Math.max(0, ship.x - W / 2);
 }
 
+function applyStockData(sym) {
+  const data = stockCache[sym];
+  if (data && data.length >= 10) {
+    CANDLES    = data.length >= NUM_CANDLES ? data.slice(0, NUM_CANDLES)
+               : [...data, ...genCandles(NUM_CANDLES - data.length)];
+    dataSource = 'LIVE 15M';
+  } else {
+    CANDLES    = genCandles(NUM_CANDLES);
+    dataSource = 'SIM';
+  }
+}
+
 function startPractice() {
   practiceMode = true;
   keys = {}; state = 'play'; score = 0;
@@ -96,7 +111,7 @@ function startPractice() {
   satellites = []; gameTimer = 0; nextSatSpawn = 99999;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 99999;
   tesla = null; nextTeslaSpawn = 99999;
-  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
+  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0; landingsSinceFsdEmpty = 0;
   gameOverAnim = 0;
   genMountains();
   // simple landscape: just 3 fuel pads, no other features
@@ -109,6 +124,7 @@ function startPractice() {
 }
 
 function startGame() {
+  applyStockData(ticker);
   practiceMode = false;
   keys = {}; state = 'play'; checkpoint = 0; score = 0;
   msg = ''; msgTimer = 0; totalFuel = 900; particles = [];
@@ -116,7 +132,8 @@ function startGame() {
   satellites = []; gameTimer = 0; nextSatSpawn = 900;
   ufo = null; glitchTimer = 0; nextUfoSpawn = 1800;
   tesla = null; nextTeslaSpawn = 2520; teslaPhase = 0;
-  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0;
+  railgunProjectiles = []; nextRailgunFire = -1; railgunTriggered = false;
+  autoLandUnlocked = false; autoLandMode = false; autoLandCount = 0; landingsSinceFsdEmpty = 0;
   gameOverAnim = 0;
   if (surface !== 'earth') {
     const gravLabel = surface === 'moon' ? 'LUNAR GRAVITY — THRUSTERS CRITICAL' : 'MARS GRAVITY — FUEL EFFICIENCY HIGH';
@@ -129,6 +146,11 @@ function startGame() {
 // ─── INPUT ───────────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
   keys[e.code] = true;
+
+  if (e.code === 'Escape' && state !== 'loading' && state !== 'title') {
+    state = 'title';
+    autoLandMode = false;
+  }
 
   if (e.code === 'KeyG' && state !== 'loading' && state !== 'title') {
     godMode = !godMode;
@@ -153,6 +175,10 @@ document.addEventListener('keydown', e => {
   if (state === 'title') {
     if (e.code === 'KeyP') startPractice();
     if (e.code === 'KeyL') fetchLeaderboard();
+    if (e.code === 'KeyT') {
+      ticker = ticker === 'TSLA' ? 'SPCE' : 'TSLA';
+      applyStockData(ticker);
+    }
   }
   if (state === 'gameover' && e.code === 'KeyL') fetchLeaderboard();
   if (state === 'gameover' && e.code === 'Enter') {
@@ -210,8 +236,8 @@ function frame() {
     }
     drawSky(); drawStars(); drawCelestialBodies(); drawMountains(); drawGround(); drawLandscape();
     if (!practiceMode) drawCandles();
-    drawSatellites(); drawUFO(); drawTesla(); drawParticles(); drawShip(); drawHUD(); drawMessage();
-    tickShip(); tickParticles(); tickSatellites(); tickUFO(); tickTesla();
+    drawSatellites(); drawUFO(); drawTesla(); drawRailgunProjectiles(); drawParticles(); drawShip(); drawLaunchpad(); drawHUD(); drawMessage();
+    tickShip(); tickParticles(); tickSatellites(); tickUFO(); tickTesla(); tickRailgun();
     if (msgTimer > 0) msgTimer--;
   }
 
@@ -232,16 +258,15 @@ requestAnimationFrame(frame);
 
 Promise.all([
   document.fonts.ready,
-  fetchStockData(),
+  fetchStockData('TSLA'),
+  fetchStockData('SPCE'),
   new Promise(r => { rocketmanImg.onload = rocketmanImg.onerror = () => { rocketmanImgReady = rocketmanImg.complete && rocketmanImg.naturalWidth > 0; r(); }; }),
   new Promise(r => { earthImg.onload = earthImg.onerror = () => { earthImgReady = earthImg.complete && earthImg.naturalWidth > 0; r(); }; }),
   new Promise(r => { moonImg.onload = moonImg.onerror = () => { moonImgReady = moonImg.complete && moonImg.naturalWidth > 0; r(); }; }),
-]).then(([, candles]) => {
-  if (candles && candles.length >= 10) {
-    CANDLES    = candles.length >= NUM_CANDLES ? candles.slice(0, NUM_CANDLES)
-               : [...candles, ...genCandles(NUM_CANDLES - candles.length)];
-    dataSource = 'LIVE';
-  }
+  new Promise(r => { launchpadImg.onload = launchpadImg.onerror = () => { launchpadImgReady = launchpadImg.complete && launchpadImg.naturalWidth > 0; r(); }; }),
+]).then(([, tslaCandles, spceCandles]) => {
+  stockCache = { TSLA: tslaCandles, SPCE: spceCandles };
+  applyStockData(ticker);
   tShip = {
     x:   W * (0.15 + Math.random() * 0.7),
     y:   H * (0.15 + Math.random() * 0.6),

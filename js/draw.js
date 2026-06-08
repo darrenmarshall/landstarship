@@ -194,10 +194,10 @@ function drawEndScreenBg() {
 function drawSurfaceSelector() {
   const def = SURFACE_DEFS[surface];
   g.textAlign = 'center';
-  txt(`< ${def.label} >`, W*0.38, H - 22, C.yellow, 5);
-  txt('TAB SURFACE', W*0.38, H - 10, C.hudDim, 4);
-  txt(`< ${ticker} >`, W*0.62, H - 22, C.vp4, 5);
-  txt('[T] TICKER', W*0.62, H - 10, C.hudDim, 4);
+  txt(`< ${def.label} >`, W*0.41, H - 22, C.yellow, 5);
+  txt('TAB SURFACE', W*0.41, H - 10, C.hudDim, 4);
+  txt(`< ${ticker} >`, W*0.59, H - 22, C.vp4, 5);
+  txt('[T] TICKER', W*0.59, H - 10, C.hudDim, 4);
   g.textAlign = 'left';
 }
 
@@ -258,12 +258,12 @@ function drawTitle() {
 
   // surface + ticker selectors side by side
   const surfDef = SURFACE_DEFS[surface];
-  txt('SURFACE', W*0.38, 144, C.yellow, 4);
-  txt(`< ${surfDef.label} >`, W*0.38, 154, C.yellow, 5);
-  txt('TAB', W*0.38, 163, C.yellow, 4);
-  txt('TICKER', W*0.62, 144, C.vp4, 4);
-  txt(`< ${ticker} >`, W*0.62, 154, C.vp4, 5);
-  txt('[T]', W*0.62, 163, C.vp4, 4);
+  txt('SURFACE', W*0.41, 144, C.yellow, 4);
+  txt(`< ${surfDef.label} >`, W*0.41, 154, C.yellow, 5);
+  txt('TAB', W*0.41, 163, C.yellow, 4);
+  txt('TICKER', W*0.59, 144, C.vp4, 4);
+  txt(`< ${ticker} >`, W*0.59, 154, C.vp4, 5);
+  txt('[T]', W*0.59, 163, C.vp4, 4);
   if (surface !== 'earth') {
     const warnTxt = surface === 'moon' ? '! LOW GRAVITY !' : '! VERY LOW GRAVITY !';
     g.globalAlpha = Math.floor(Date.now() / 500) % 2 ? 0.9 : 0.4;
